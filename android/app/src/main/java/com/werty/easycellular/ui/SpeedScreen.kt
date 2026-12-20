@@ -127,6 +127,8 @@ fun SpeedScreen(state: SpeedUi, isMetered: Boolean, onStart: () -> Unit, onStop:
             ) { Text(t.t("test_start"), fontSize = 18.sp, fontWeight = FontWeight.SemiBold) }
         }
 
+        Text(t.t("test_data_limit"), color = Color.White.copy(alpha = 0.45f), style = MaterialTheme.typography.bodySmall)
+
         if (state.phase == TestPhase.DONE) {
             GlassCard {
                 SectionTitle(t.t("details"))

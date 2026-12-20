@@ -100,7 +100,7 @@ final class SpeedTestViewModel: ObservableObject {
     private func measure(_ direction: ThroughputEngine.Direction) async -> ThroughputResult {
         let meter = ThroughputEngine()
         engine = meter
-        let result = await meter.measure(direction, duration: SpeedConfig.testDuration) { [weak self] value in
+        let result = await meter.measure(direction) { [weak self] value in
             Task { @MainActor in
                 self?.liveMbps = value
             }
@@ -174,6 +174,9 @@ struct SpeedTestView: View {
 
                         metrics
                         startButton
+                        Text(settings.t("test_data_limit"))
+                            .font(.footnote)
+                            .foregroundColor(.white.opacity(0.45))
 
                         if vm.phase == .done {
                             resultCard
