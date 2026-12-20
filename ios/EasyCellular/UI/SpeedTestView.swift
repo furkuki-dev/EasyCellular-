@@ -157,6 +157,7 @@ struct SpeedTestView: View {
     @ObservedObject private var monitor = CellularMonitor.shared
     @StateObject private var vm = SpeedTestViewModel()
     @State private var pulse = false
+    @State private var showMeteredWarning = false
 
     var body: some View {
         NavigationStack {
@@ -182,6 +183,12 @@ struct SpeedTestView: View {
                 }
             }
             .navigationTitle(settings.t("test_title"))
+            .alert(settings.t("metered_test_title"), isPresented: $showMeteredWarning) {
+                Button(settings.t("test_continue")) { startTest() }
+                Button(settings.t("common_cancel"), role: .cancel) {}
+            } message: {
+                Text(settings.t("metered_test_message"))
+            }
         }
     }
 
@@ -299,11 +306,17 @@ struct SpeedTestView: View {
     private func toggle() {
         if vm.isRunning {
             vm.cancel()
+        } else if monitor.isExpensive {
+            showMeteredWarning = true
         } else {
-            vm.start(host: settings.safePingHost,
-                     rat: monitor.primarySim?.rat,
-                     carrier: monitor.primarySim?.carrier,
-                     onWifi: monitor.activeInterface == .wifi)
+            startTest()
         }
+    }
+
+    private func startTest() {
+        vm.start(host: settings.safePingHost,
+                 rat: monitor.primarySim?.rat,
+                 carrier: monitor.primarySim?.carrier,
+                 onWifi: monitor.activeInterface == .wifi)
     }
 }

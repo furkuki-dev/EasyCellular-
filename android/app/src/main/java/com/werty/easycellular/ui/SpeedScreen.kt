@@ -18,12 +18,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -37,9 +43,10 @@ import com.werty.easycellular.SpeedUi
 import com.werty.easycellular.i18n.LocalL
 
 @Composable
-fun SpeedScreen(state: SpeedUi, onStart: () -> Unit, onStop: () -> Unit) {
+fun SpeedScreen(state: SpeedUi, isMetered: Boolean, onStart: () -> Unit, onStop: () -> Unit) {
     val t = LocalL.current
     val ctx = LocalContext.current
+    var showMeteredWarning by remember { mutableStateOf(false) }
     val running = state.phase == TestPhase.PING || state.phase == TestPhase.DOWN || state.phase == TestPhase.UP
 
     val transition = rememberInfiniteTransition(label = "pulse")
@@ -111,7 +118,9 @@ fun SpeedScreen(state: SpeedUi, onStart: () -> Unit, onStop: () -> Unit) {
             ) { Text(t.t("test_stop"), fontSize = 18.sp) }
         } else {
             Button(
-                onClick = onStart,
+                onClick = {
+                    if (isMetered) showMeteredWarning = true else onStart()
+                },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 shape = RoundedCornerShape(28.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = EcAccent, contentColor = Color(0xFF00121C))
@@ -142,6 +151,25 @@ fun SpeedScreen(state: SpeedUi, onStart: () -> Unit, onStop: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(t.t("share")) }
             }
+        }
+
+        if (showMeteredWarning) {
+            AlertDialog(
+                onDismissRequest = { showMeteredWarning = false },
+                title = { Text(t.t("metered_test_title")) },
+                text = { Text(t.t("metered_test_message")) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showMeteredWarning = false
+                        onStart()
+                    }) { Text(t.t("test_continue")) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showMeteredWarning = false }) {
+                        Text(t.t("cancel"))
+                    }
+                }
+            )
         }
     }
 }

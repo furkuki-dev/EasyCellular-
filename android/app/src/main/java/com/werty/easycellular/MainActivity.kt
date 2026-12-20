@@ -122,7 +122,12 @@ private fun MainContent(vm: AppViewModel) {
                         onGrant = { permLauncher.launch(NetworkCollector.REQUIRED) },
                         onSettings = { openAppSettings(ctx) }
                     )
-                    Tab.TEST -> SpeedScreen(state = speed, onStart = vm::startTest, onStop = vm::stopTest)
+                    Tab.TEST -> SpeedScreen(
+                        state = speed,
+                        isMetered = network.metered,
+                        onStart = vm::startTest,
+                        onStop = vm::stopTest
+                    )
                     Tab.HISTORY -> HistoryScreen(records = history, onClear = vm::clearHistory)
                     Tab.DEVICE -> DeviceScreen(info = vm.device)
                     Tab.SETTINGS -> SettingsScreen(
